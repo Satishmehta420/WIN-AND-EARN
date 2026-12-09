@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#080b14" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="manifest" href="./admin-manifest.json" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/admin-icon-192.png" />
+<link rel="apple-touch-icon" href="./icons/admin-icon-192.png" />
+<title>ADMIN PANEL — WIN AND EARN</title>
+<style>
+  :root{--bg:#080b14;--muted:#8d98ad;--gold:#e9c77a;--gold2:#f8e5b1;--line:rgba(255,255,255,.1)}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% -15%,rgba(188,145,62,.19),transparent 48%),var(--bg);color:#f7f7f8;font-family:'Segoe UI',system-ui,Arial,sans-serif;padding:12px}
+  .app{width:min(100%,520px);margin:0 auto;min-height:calc(100svh - 24px);padding:22px 18px;border:1px solid rgba(233,199,122,.2);border-radius:26px;background:linear-gradient(155deg,rgba(23,30,46,.97),rgba(10,14,24,.98));box-shadow:0 30px 90px rgba(0,0,0,.55)}
+  .brand{text-align:center;font:800 12px sans-serif;letter-spacing:4px;color:var(--gold);margin-bottom:6px}
+  h1{text-align:center;font:800 26px sans-serif;margin:0 0 20px}
+  h1 span{color:var(--gold)}
+  .btn{width:100%;border:0;border-radius:13px;padding:15px 18px;font:800 13px sans-serif;letter-spacing:1.4px;cursor:pointer;color:#17130b;background:linear-gradient(110deg,#d9b466,#f5dfa5 52%,#d6ad5d);box-shadow:0 9px 25px rgba(216,179,99,.16)}
+  .btn.sec{color:#f3dfb2;background:rgba(255,255,255,.04);border:1px solid rgba(233,199,122,.35);box-shadow:none}
+  .btn:active{transform:scale(.985)}
+  input{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);outline:none;background:#0b111d;color:#fff;font-size:14px;margin-bottom:12px}
+  input:focus{border-color:rgba(233,199,122,.7)}
+  .msg{min-height:18px;font-size:12px;text-align:center;color:#f0a5a5;margin:10px 0 0}
+  .msg.ok{color:#9bd7ae}
+  .hidden{display:none}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .stat{padding:14px;border:1px solid rgba(233,199,122,.34);border-radius:16px;background:linear-gradient(145deg,rgba(233,199,122,.13),rgba(255,255,255,.025));text-align:center}
+  .stat small{display:block;font-size:10px;letter-spacing:2px;color:var(--muted);font-weight:700;margin-bottom:6px}
+  .stat b{font-size:26px;color:var(--gold2)}
+  .back{border:0;background:none;color:var(--muted);font:600 12px sans-serif;cursor:pointer;padding:0;margin:0 0 16px}
+  .list-title{font:700 18px sans-serif;color:var(--gold2);margin:0 0 12px}
+  .user{display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:10px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.035);position:relative}
+  .no{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 13px sans-serif;color:#17130b;background:var(--gold)}
+  .info{flex:1;min-width:0}
+  .uname{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .uphone{font-size:13px;font-weight:700;color:#f8e5b1;margin-top:3px;letter-spacing:.5px}
+  .uid{font-size:10px;color:var(--muted);letter-spacing:1px;margin-top:2px}
+  .pts{font-size:12px;color:var(--gold);margin-top:3px;font-weight:700}
+  .dots{flex:none;width:38px;height:38px;border:0;border-radius:10px;background:rgba(255,255,255,.06);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+  .menu{position:absolute;right:12px;top:54px;z-index:5;min-width:160px;border:1px solid rgba(233,199,122,.4);border-radius:12px;background:#111725;box-shadow:0 12px 30px rgba(0,0,0,.6);overflow:hidden}
+  .menu button{display:block;width:100%;text-align:left;padding:13px 14px;border:0;background:none;color:#f7f7f8;font:600 13px sans-serif;cursor:pointer}
+  .menu button+button{border-top:1px solid var(--line)}
+  .menu .danger{color:#ff8a8a}
+  .empty{text-align:center;color:var(--muted);font-size:13px;padding:26px 0}
+  .modal{position:fixed;inset:0;background:rgba(0,0,10,.75);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+  .modal.on{display:flex}
+  .box{width:min(100%,340px);padding:22px;border:1px solid rgba(233,199,122,.4);border-radius:20px;background:#111725}
+  .box h3{margin:0 0 6px;font:800 18px sans-serif;color:var(--gold2)}
+  .box p{margin:0 0 14px;font-size:13px;color:var(--muted);line-height:1.5}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+  /* Store folders */
+  .pl-logo{width:38px;height:38px;flex:none;padding:7px;border-radius:11px;background:#fff}
+  .folder-card{display:flex;align-items:center;gap:13px;width:100%;padding:14px;margin-bottom:12px;border:1px solid rgba(233,199,122,.35);border-radius:16px;background:linear-gradient(145deg,rgba(233,199,122,.13),rgba(255,255,255,.025));color:#f7f7f8;cursor:pointer;text-align:left;font:700 15px sans-serif}
+  .folder-card small{display:block;color:var(--muted);font:500 11px sans-serif;margin-top:3px}
+  .folder-card .arrow{margin-left:auto;color:var(--gold);font-size:20px}
+  .folder-head{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+  .folder-head .list-title{margin:0}
+  .slots{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+  .slot{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid rgba(233,199,122,.3);border-radius:12px;background:rgba(255,255,255,.04);color:#f7f7f8;cursor:pointer;font:800 14px sans-serif}
+  .slot span{font-size:20px;line-height:1;margin-bottom:3px}
+  .slot:active{transform:scale(.95)}
+  .slot.filled{border-color:#7be0a0;background:rgba(123,224,160,.12)}
+  .slot.filled span{filter:none}
+  .slot i{font-style:normal;font-size:10px;color:#7be0a0;margin-top:2px}
+  .code-label{font-size:12px;color:var(--muted);margin:4px 0 8px}
+  .code-show{padding:16px;border:1px dashed rgba(233,199,122,.6);border-radius:12px;text-align:center;font:800 18px sans-serif;letter-spacing:1px;color:var(--gold2);word-break:break-all;background:rgba(233,199,122,.08);user-select:all;-webkit-user-select:all;margin-bottom:10px}
+  .user.click{cursor:pointer}
+  .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .btnrow .btn{padding:15px 8px;display:flex;align-items:center;justify-content:center}
+  .live{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2fe07a;box-shadow:0 0 8px #2fe07a;margin-right:8px;animation:blink 1.4s infinite}
+  @keyframes blink{50%{opacity:.35}}
+  .where{font-size:11px;color:#7be0a0;margin-top:3px;font-weight:700}
+  .badge{display:inline-block;min-width:20px;padding:2px 7px;margin-left:6px;border-radius:99px;background:#e0524d;color:#fff;font-size:11px;font-weight:800;text-align:center}
+  .mcount{font-size:11px;color:var(--muted);margin-top:3px}
+  .mcount b{color:#ff8a8a}
+  .bubble{padding:12px 14px;margin-bottom:10px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.04)}
+  .bubble.new{border-color:rgba(224,82,77,.7)}
+  .bubble p{margin:0;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+  .bubble .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:var(--muted)}
+  .bubble .del{border:0;background:none;color:#ff8a8a;font:700 11px sans-serif;cursor:pointer;padding:4px}
+  .bubble.me{margin-left:28px;border-color:rgba(233,199,122,.55);background:rgba(233,199,122,.1)}
+  .replybox{margin-top:14px}
+  .replybox textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(233,199,122,.4);outline:none;background:#0b111d;color:#fff;font:14px 'Segoe UI',system-ui,Arial,sans-serif;resize:none;margin-bottom:10px}
+  .replybox textarea:focus{border-color:rgba(233,199,122,.8)}
+  .gtext{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);outline:none;background:#0b111d;color:#fff;font:14px 'Segoe UI',system-ui,Arial,sans-serif;resize:vertical;margin-bottom:12px}
+  .gcode{font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;min-height:180px;white-space:pre;overflow:auto}
+  .grow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grow input{margin-bottom:12px}
+  .grow .btn{padding:13px 10px}
+  .gitem{padding:13px 14px;margin-bottom:10px;border:1px solid rgba(233,199,122,.35);border-radius:14px;background:rgba(255,255,255,.03)}
+  .gitem .gt{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;color:#fff}
+  .gitem .gt .gi{font-size:24px}
+  .gitem small{display:block;margin:4px 0 10px;color:var(--muted);font-size:11px}
+  .gitem .gb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .gitem .gb button{padding:10px 6px;font-size:11px;letter-spacing:1px}
+  .gitem.off{opacity:.55}
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="brand">WIN AND EARN</div>
+  <h1><span>ADMIN</span> PANEL</h1>
+
+  <!-- Admin login -->
+  <section id="gate">
+    <input id="adminPass" type="password" placeholder="Admin password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#8d98ad;margin:-2px 0 14px"><input type="checkbox" style="width:auto;margin:0" onchange="$('adminPass').type=this.checked?'text':'password'"> Password dikhao</label>
+    <button class="btn" type="button" onclick="adminLogin()">LOG IN</button>
+    <p class="msg" id="gateMsg"></p>
+  </section>
+
+  <!-- Dashboard -->
+  <section id="dash" class="hidden">
+    <div class="stats">
+      <div class="stat"><small>TOTAL USERS</small><b id="totalUsers">0</b></div>
+      <div class="stat"><small>TOTAL POINTS</small><b id="totalPoints">0</b></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn" type="button" onclick="showUsers()">USER &nbsp;<span id="userCount">(0)</span></button>
+      <button class="btn" type="button" onclick="showOnline()"><span class="live"></span>ONLINE &nbsp;<span id="onlineCount">(0)</span></button>
+    </div>
+    <button class="btn" type="button" style="margin-top:12px" onclick="showStore()">STORE</button>
+    <button class="btn" type="button" style="margin-top:12px" onclick="showUsedUsers()">USED REDEEM</button>
+    <button class="btn" type="button" style="margin-top:12px" onclick="showGames()">ADD GAMES</button>
+    <button class="btn sec" type="button" style="margin-top:12px" onclick="adminLogout()">LOG OUT</button>
+    <button class="btn" type="button" style="margin-top:12px" onclick="showMsgUsers()">USER MESSAGE <span class="badge" id="msgBadge" style="display:none">0</span></button>
+  </section>
+
+  <!-- User list -->
+  <section id="users" class="hidden">
+    <button class="back" type="button" onclick="showDash()">← &nbsp; BACK</button>
+    <h2 class="list-title">All Users</h2>
+    <div id="userList"></div>
+    <p class="msg" id="listMsg"></p>
+  </section>
+
+  <!-- Online users -->
+  <section id="onlineUsers" class="hidden">
+    <button class="back" type="button" onclick="showDash()">← &nbsp; BACK</button>
+    <h2 class="list-title"><span class="live"></span>Online Users</h2>
+    <div id="onlineList"></div>
+    <p class="msg" id="onlineMsg"></p>
+  </section>
+
+  <!-- User message: sab users ki list -->
+  <section id="msgUsers" class="hidden">
+    <button class="back" type="button" onclick="showDash()">← &nbsp; BACK</button>
+    <h2 class="list-title">User Message</h2>
+    <div id="msgUserList"></div>
+    <p class="msg" id="msgMsg"></p>
+  </section>
+
+  <!-- User message: ek user ke messages -->
+  <section id="msgThread" class="hidden">
+    <button class="back" type="button" onclick="showMsgUsers()">← &nbsp; BACK</button>
+    <h2 class="list-title" id="threadTitle"></h2>
+    <div id="threadList"></div>
+    <div class="replybox">
+      <textarea id="replyText" maxlength="500" rows="3" placeholder="Is user ko reply likho..."></textarea>
+      <button class="btn" type="button" id="replyBtn" onclick="sendReply()">SEND REPLY</button>
+    </div>
+    <p class="msg" id="threadMsg"></p>
+  </section>
+
+  <!-- Store: 4 folders -->
+  <section id="storeHome" class="hidden">
+    <button class="back" type="button" onclick="showDash()">← &nbsp; BACK</button>
+    <h2 class="list-title">Store</h2>
+    <div id="amountList"></div>
+  </section>
+
+  <!-- Store: 1 se 10 folders -->
+  <section id="storeFolder" class="hidden">
+    <button class="back" type="button" onclick="showStore()">← &nbsp; BACK</button>
+    <div class="folder-head"><svg class="pl-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#00a0ff" d="M3.6 2.2 13.4 12 3.6 21.8c-.4-.2-.6-.6-.6-1.1V3.3c0-.5.2-.9.6-1.1z"/><path fill="#00e676" d="M3.6 2.2 16.6 9.8 13.4 12z"/><path fill="#ffd400" d="M16.6 9.8 20.4 12l-3.8 2.2L13.4 12z"/><path fill="#ff3d4a" d="M3.6 21.8 13.4 12l3.2 2.2z"/></svg><h2 class="list-title" id="folderTitle"></h2></div>
+    <div class="slots" id="slotGrid"></div>
+  </section>
+
+  <!-- Store: ek numbered folder -->
+  <section id="slotView" class="hidden">
+    <button class="back" type="button" onclick="openAmount(currentAmount)">← &nbsp; BACK</button>
+    <div class="folder-head"><svg class="pl-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#00a0ff" d="M3.6 2.2 13.4 12 3.6 21.8c-.4-.2-.6-.6-.6-1.1V3.3c0-.5.2-.9.6-1.1z"/><path fill="#00e676" d="M3.6 2.2 16.6 9.8 13.4 12z"/><path fill="#ffd400" d="M16.6 9.8 20.4 12l-3.8 2.2L13.4 12z"/><path fill="#ff3d4a" d="M3.6 21.8 13.4 12l3.2 2.2z"/></svg><h2 class="list-title" id="slotTitle"></h2></div>
+    <div class="code-label">Redeem code yahan daalo</div>
+    <input id="slotCode" placeholder="Redeem code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="100">
+    <button class="btn" type="button" onclick="saveSlot()">SAVE CODE</button>
+    <button class="btn sec" type="button" style="margin-top:10px" id="slotDelBtn" onclick="deleteSlot()">CODE HATAO</button>
+    <p class="msg" id="slotMsg"></p>
+  </section>
+
+  <!-- ADD GAMES: 10 folder -->
+  <section id="gamesAdmin" class="hidden">
+    <button class="back" type="button" onclick="showDash()">← &nbsp; BACK</button>
+    <h2 class="list-title">Add Games</h2>
+    <div class="code-label">Folder kholo aur usmai game add karo (har folder mai 1 game)</div>
+    <div class="slots" id="gSlotGrid"></div>
+    <p class="msg" id="gGridMsg"></p>
+  </section>
+
+  <!-- ADD GAMES: ek folder ka game -->
+  <section id="gameSlot" class="hidden">
+    <button class="back" type="button" onclick="showGames()">← &nbsp; BACK</button>
+    <h2 class="list-title" id="gSlotTitle"></h2>
+    <div class="code-label">GAME NAME</div>
+    <input id="gName" placeholder="Jaise: TAP RUSH" maxlength="40" autocomplete="off">
+    <div class="code-label">ICON (ek emoji)</div>
+    <input id="gIcon" placeholder="🎯" maxlength="4" autocomplete="off">
+    <div class="code-label">DAILY LIMIT (din mai kitni baar)</div>
+    <input id="gDaily" type="number" inputmode="numeric" min="1" value="5">
+    <div class="code-label">GAME TYPE</div>
+    <select id="gKind" onchange="kindUI()" style="width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:#0b111d;color:#fff;font-size:14px;margin-bottom:12px">
+      <option value="simple">STANDALONE — ek HTML file, khatam hone par WAE.over(score)</option>
+      <option value="module">MODULE — index wala game (SpinGame.open() jaisa, jaisa banaya waisa chalega)</option>
+    </select>
+    <div id="gModBox" class="hidden">
+      <div class="code-label">OPEN COMMAND (auto bhar jata hai)</div>
+      <input id="gEntry" placeholder="SpinGame.open()" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="code-label">SCREEN ID (auto bhar jata hai)</div>
+      <input id="gScreen" placeholder="spinGame" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="code-label" style="color:#e9c77a">Module game ki daily limit aur points uska apna SQL sambhalta hai. Upar ki DAILY LIMIT sirf dikhane ke liye hai.</div>
+    </div>
+    <input id="gMax" type="hidden" value="20">
+    <input id="gRules" type="hidden" value="">
+    <div class="code-label">GAME FILE (.js / .html / .css — koi bhi, ek ya kai)</div>
+    <input id="gFile" type="file" accept=".js,.html,.htm,.css,.txt" multiple class="hidden" onchange="loadGameFiles(this.files)">
+    <button class="btn sec" type="button" style="margin-bottom:8px" onclick="$('gFile').click()">📂 FILE CHOOSE KARO</button>
+    <div class="code-label" id="gFileName" style="color:#7be0a0"></div>
+    <textarea id="gCode" class="gtext gcode" rows="5" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="File choose karne par code yahan aa jayega (chaaho to seedha paste bhi kar sakte ho). Game khatam hone par WAE.over(score) call hona chahiye."></textarea>
+    <button class="btn" type="button" onclick="saveGame()" id="gSaveBtn">SAVE GAME</button>
+    <div class="grow" style="margin-top:10px">
+      <button class="btn sec" type="button" onclick="previewGame()">PREVIEW (TEST)</button>
+      <button class="btn sec" type="button" onclick="resetGameForm()">CLEAR</button>
+    </div>
+    <div class="grow" style="margin-top:10px" id="gManage">
+      <button class="btn sec" type="button" id="gToggleBtn" onclick="toggleGame()">OFF KARO</button>
+      <button class="btn sec" type="button" id="gDelBtn" onclick="deleteGame()">DELETE</button>
+    </div>
+    <p class="msg" id="gMsg"></p>
+    <div id="gPreview" class="hidden">
+      <div class="code-label" id="gPreviewInfo">Preview chal raha hai. Game khatam hone par neeche score dikhega.</div>
+      <iframe id="gFrame" sandbox="allow-scripts" style="width:100%;height:420px;border:1px solid rgba(233,199,122,.4);border-radius:14px;background:#000"></iframe>
+      <button class="btn sec" type="button" style="margin-top:10px" onclick="closePreview()">PREVIEW BAND KARO</button>
+    </div>
+  </section>
+
+  <!-- Used Redeem: user list -->
+  <section id="usedUsers" class="hidden">
+    <button class="back" type="button" onclick="showDash()">← &nbsp; BACK</button>
+    <h2 class="list-title">Used Redeem — Users</h2>
+    <div id="usedUserList"></div>
+  </section>
+
+  <!-- Used Redeem: ek user ke 10/30/50/100/1000 folders -->
+  <section id="usedAmounts" class="hidden">
+    <button class="back" type="button" onclick="showUsedUsers()">← &nbsp; BACK</button>
+    <h2 class="list-title" id="usedUserTitle"></h2>
+    <div id="usedAmountList"></div>
+    <p class="msg" id="usedAmountMsg"></p>
+  </section>
+
+  <!-- Used Redeem: numbered folders -->
+  <section id="usedFolders" class="hidden">
+    <button class="back" type="button" onclick="openUsedUser(usedUid)">← &nbsp; BACK</button>
+    <div class="folder-head"><svg class="pl-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#00a0ff" d="M3.6 2.2 13.4 12 3.6 21.8c-.4-.2-.6-.6-.6-1.1V3.3c0-.5.2-.9.6-1.1z"/><path fill="#00e676" d="M3.6 2.2 16.6 9.8 13.4 12z"/><path fill="#ffd400" d="M16.6 9.8 20.4 12l-3.8 2.2L13.4 12z"/><path fill="#ff3d4a" d="M3.6 21.8 13.4 12l3.2 2.2z"/></svg><h2 class="list-title" id="usedFolderTitle"></h2></div>
+    <div class="slots" id="usedFolderGrid"></div>
+    <p class="msg" id="usedFolderMsg"></p>
+  </section>
+
+  <!-- Used Redeem: code -->
+  <section id="usedCode" class="hidden">
+    <button class="back" type="button" onclick="openUsedAmount(usedAmount)">← &nbsp; BACK</button>
+    <div class="folder-head"><svg class="pl-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#00a0ff" d="M3.6 2.2 13.4 12 3.6 21.8c-.4-.2-.6-.6-.6-1.1V3.3c0-.5.2-.9.6-1.1z"/><path fill="#00e676" d="M3.6 2.2 16.6 9.8 13.4 12z"/><path fill="#ffd400" d="M16.6 9.8 20.4 12l-3.8 2.2L13.4 12z"/><path fill="#ff3d4a" d="M3.6 21.8 13.4 12l3.2 2.2z"/></svg><h2 class="list-title" id="usedCodeTitle"></h2></div>
+    <div class="code-label">Redeem code</div>
+    <div class="code-show" id="usedCodeText"></div>
+    <div class="code-label" id="usedCodeDate"></div>
+  </section>
+</main>
+
+<!-- Add points -->
+<div class="modal" id="pointsModal"><div class="box">
+  <h3>POINT ADD</h3>
+  <p id="pointsFor"></p>
+  <input id="pointsInput" type="number" step="1" placeholder="Points (minus likho to kam honge)">
+  <div class="row">
+    <button class="btn sec" type="button" onclick="closeModals()">CANCEL</button>
+    <button class="btn" type="button" onclick="confirmPoints()">ADD</button>
+  </div>
+  <p class="msg" id="pointsMsg"></p>
+</div></div>
+
+<!-- Remove user -->
+<div class="modal" id="removeModal"><div class="box">
+  <h3>REMOVE USER</h3>
+  <p id="removeFor"></p>
+  <div class="row">
+    <button class="btn sec" type="button" onclick="closeModals()">CANCEL</button>
+    <button class="btn" type="button" style="background:#e0524d;color:#fff" onclick="confirmRemove()">REMOVE</button>
+  </div>
+</div></div>
+
+<!-- Change password -->
+<div class="modal" id="passModal"><div class="box">
+  <h3>PASSWORD CHANGE</h3>
+  <p id="passFor"></p>
+  <input id="passInput" type="text" placeholder="Naya password (kam se kam 6 character)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" minlength="6">
+  <div class="row">
+    <button class="btn sec" type="button" onclick="closeModals()">CANCEL</button>
+    <button class="btn" type="button" onclick="confirmPass()">CHANGE</button>
+  </div>
+  <p class="msg" id="passMsg"></p>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+  const SUPABASE_URL='https://fbajsqwrxnkkzsoibmui.supabase.co';
+  const SUPABASE_KEY='sb_publishable_GJ3waWG1SjzJeQA8BCd6_g_n-bCZv-j';
+  // admin ka alag storageKey, taaki user login se na takraye
+  var sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'wae-admin-auth'}});
+  const ADMIN_EMAIL='admin@wae.app';
+
+  let targetId=null, usersCache=[];
+
+  function $(id){ return document.getElementById(id); }
+  function pick(id){ ['gate','dash','users','onlineUsers','msgUsers','msgThread','storeHome','storeFolder','slotView','usedUsers','usedAmounts','usedFolders','usedCode','gamesAdmin','gameSlot'].forEach(s=>$(s).classList.toggle('hidden', s!==id)); closeMenus(); }
+
+  async function adminLogin(){
+    const msg=$('gateMsg'); msg.textContent='Please wait...';
+    const {data,error}=await sb.auth.signInWithPassword({email:ADMIN_EMAIL,password:$('adminPass').value.trim()});
+    if(error){ msg.textContent=/fetch|network/i.test(error.message)?'Internet / server se connect nahi ho paa raha. Page ko apni site (https) se kholo aur net check karo.':'Galat password. ('+error.message+')'; return; }
+    const {data:row}=await sb.from('admins').select('id').eq('id',data.user.id).maybeSingle();
+    if(!row){ await sb.auth.signOut(); msg.textContent='Ye admin account nahi hai.'; return; }
+    $('adminPass').value=''; msg.textContent=''; showDash();
+  }
+  async function adminLogout(){ await sb.auth.signOut(); pick('gate'); }
+  async function showDash(){ pick('dash'); await fetchUsers(); renderStats(); await fetchOnline(); await fetchMsgCounts(); }
+
+  // ---- USER MESSAGE: sab users ki list, har user ke messages ----
+  let msgCounts={}, msgUid=null, msgRows=[];
+  const fmtIST=d=>new Date(d).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'});
+  async function fetchMsgCounts(){
+    const {data,error}=await sb.rpc('admin_message_counts');
+    if(error){ $('msgMsg').textContent=/admin_message_counts/i.test(error.message)?'SQL run karo (user_messages.sql).':'Error: '+error.message; return; }
+    $('msgMsg').textContent='';
+    msgCounts={}; let unread=0;
+    (data||[]).forEach(r=>{ msgCounts[r.user_id]=r; unread+=r.unread; });
+    const b=$('msgBadge'); b.textContent=unread; b.style.display=unread?'inline-block':'none';
+  }
+  async function showMsgUsers(){ pick('msgUsers'); await fetchUsers(); await fetchMsgCounts(); renderMsgUsers(); }
+  function renderMsgUsers(){
+    const box=$('msgUserList'); box.innerHTML='';
+    if(!usersCache.length){ box.innerHTML='<div class="empty">Abhi koi user nahi hai.</div>'; return; }
+    const list=usersCache.slice().sort((a,b)=>{
+      const ca=msgCounts[a.id]||{unread:0,last_at:''}, cb=msgCounts[b.id]||{unread:0,last_at:''};
+      if(cb.unread!==ca.unread) return cb.unread-ca.unread;
+      return String(cb.last_at||'').localeCompare(String(ca.last_at||''));
+    });
+    list.forEach((u,i)=>{
+      const c=msgCounts[u.id];
+      const row=document.createElement('div'); row.className='user click';
+      const no=document.createElement('div'); no.className='no'; no.textContent=i+1;
+      const info=document.createElement('div'); info.className='info';
+      const n=document.createElement('div'); n.className='uname'; n.textContent=u.username;
+      const ph=document.createElement('div'); ph.className='uphone'; ph.textContent='📱 '+(u.phone?u.phone:'Number nahi');
+      const mc=document.createElement('div'); mc.className='mcount';
+      if(c&&c.total){ mc.append(c.total+' message'); if(c.unread){ const nb=document.createElement('b'); nb.textContent='  •  '+c.unread+' naya'; mc.append(nb); } mc.append('  •  '+fmtIST(c.last_at)); }
+      else mc.textContent='Koi message nahi';
+      info.append(n,ph,mc);
+      row.append(no,info);
+      if(c&&c.unread){ const bd=document.createElement('span'); bd.className='badge'; bd.textContent=c.unread; row.append(bd); }
+      const ar=document.createElement('span'); ar.textContent='›'; ar.style.cssText='color:var(--gold);font-size:22px'; row.append(ar);
+      row.onclick=()=>openMsgUser(u.id);
+      box.appendChild(row);
+    });
+  }
+  async function openMsgUser(uid){
+    msgUid=uid; pick('msgThread');
+    const u=findUser(uid);
+    $('threadTitle').textContent=(u?u.username:'User')+(u&&u.phone?'  •  '+u.phone:'');
+    $('threadList').innerHTML=''; $('threadMsg').textContent=''; $('replyText').value='';
+    await loadThread(); await fetchMsgCounts();
+  }
+  async function loadThread(){
+    if(!msgUid) return;
+    const {data,error}=await sb.rpc('admin_user_messages',{uid:msgUid});
+    if(error){ $('threadMsg').textContent='Error: '+error.message; return; }
+    msgRows=data||[];
+    renderThread();
+    if(msgRows.some(r=>!r.is_read&&!r.from_admin)) await sb.rpc('admin_mark_read',{uid:msgUid});
+  }
+  function renderThread(){
+    const box=$('threadList'); box.innerHTML='';
+    if(!msgRows.length){ box.innerHTML='<div class="empty">Is user ne abhi tak koi message nahi bheja.</div>'; return; }
+    msgRows.forEach(r=>{
+      const b=document.createElement('div'); b.className='bubble'+(r.from_admin?' me':(r.is_read?'':' new'));
+      const p=document.createElement('p'); p.textContent=r.body;
+      const meta=document.createElement('div'); meta.className='meta';
+      const d=document.createElement('span');
+      d.textContent=r.from_admin
+        ? 'Tum (Admin)  •  '+fmtIST(r.created_at)+(r.is_read?'  •  ✓ user ne dekha':'  •  abhi nahi dekha')
+        : fmtIST(r.created_at)+(r.is_read?'':'  •  NAYA');
+      const x=document.createElement('button'); x.type='button'; x.className='del'; x.textContent='🗑 Delete';
+      x.onclick=()=>deleteMsg(r.id);
+      meta.append(d,x); b.append(p,meta); box.appendChild(b);
+    });
+  }
+  async function sendReply(){
+    const ta=$('replyText'), msg=$('threadMsg'), btn=$('replyBtn'), text=ta.value.trim();
+    msg.classList.remove('ok');
+    if(!text){ msg.textContent='Pehle reply likho.'; return; }
+    btn.disabled=true; msg.textContent='Please wait...';
+    const {error}=await sb.rpc('admin_reply',{uid:msgUid,p_body:text});
+    btn.disabled=false;
+    if(error){ msg.textContent=/admin_reply/i.test(error.message)?'SQL run karo (reply wala SQL).':'Error: '+error.message; return; }
+    ta.value=''; msg.textContent='Reply bhej diya ✅'; msg.classList.add('ok');
+    await loadThread(); await fetchMsgCounts();
+    const box=$('threadList'); box.lastElementChild&&box.lastElementChild.scrollIntoView({block:'nearest'});
+  }
+  async function deleteMsg(id){
+    const {error}=await sb.rpc('admin_delete_message',{mid:id});
+    if(error){ $('threadMsg').textContent='Error: '+error.message; return; }
+    await loadThread(); await fetchMsgCounts();
+  }
+
+  // ---- ONLINE USERS: jo abhi app mai khule hain (server ke hisaab se pichle 45 sec mai active) ----
+  let onlineCache=[];
+  const SCREEN_LABEL={spinGame:'🎡 Spin and Wheel khel raha hai',chirpGame:'🐦 Chirp Hop khel raha hai',railGame:'🚆 Rail Runner khel raha hai',games:'🎮 Games list mai hai',contact:'💬 Admin ko message likh raha hai',dashboard:'🏠 Dashboard par hai'};
+  async function fetchOnline(){
+    const {data,error}=await sb.rpc('admin_online_users');
+    if(error){ $('onlineMsg').textContent=/admin_online_users/i.test(error.message)?'SQL run karo (online_users.sql).':'Error: '+error.message; return; }
+    $('onlineMsg').textContent='';
+    onlineCache=data||[];
+    $('onlineCount').textContent='('+onlineCache.length+')';
+  }
+  async function showOnline(){ pick('onlineUsers'); await fetchOnline(); renderOnline(); }
+  function renderOnline(){
+    const box=$('onlineList'); box.innerHTML='';
+    if(!onlineCache.length){ box.innerHTML='<div class="empty">Abhi koi user online nahi hai.</div>'; return; }
+    onlineCache.forEach((u,i)=>{
+      const row=document.createElement('div'); row.className='user';
+      const no=document.createElement('div'); no.className='no'; no.textContent=i+1;
+      const info=document.createElement('div'); info.className='info';
+      const n=document.createElement('div'); n.className='uname'; n.textContent=u.username;
+      const ph=document.createElement('div'); ph.className='uphone'; ph.textContent='📱 '+(u.phone?u.phone:'Number nahi');
+      const w=document.createElement('div'); w.className='where'; w.textContent=SCREEN_LABEL[u.screen]||'🟢 Online';
+      const p=document.createElement('div'); p.className='pts'; p.textContent=(u.points||0)+' PTS';
+      info.append(n,ph,w,p);
+      row.append(no,info);
+      box.appendChild(row);
+    });
+  }
+  async function showUsers(){ pick('users'); await fetchUsers(); renderList(); }
+
+  async function fetchUsers(){
+    const {data,error}=await sb.from('profiles').select('*').order('created_at',{ascending:true});
+    if(!error) usersCache=data||[];
+    else $('listMsg').textContent='Error: '+error.message;
+  }
+
+  function renderStats(){
+    $('totalUsers').textContent = usersCache.length;
+    $('userCount').textContent = '(' + usersCache.length + ')';
+    $('totalPoints').textContent = usersCache.reduce((a,u)=>a+(u.points||0),0);
+  }
+
+  function renderList(){
+    const box = $('userList');
+    box.innerHTML = '';
+    if(!usersCache.length){ box.innerHTML = '<div class="empty">Abhi koi user nahi hai.</div>'; return; }
+    const lm = $('listMsg');
+    if(!('phone' in usersCache[0])){ lm.textContent = 'Database mai phone column nahi hai. SQL run karo (phone_signup.sql).'; }
+    else if(lm.textContent.indexOf('phone column')>-1){ lm.textContent=''; }
+    usersCache.forEach((u,i)=>{
+      const row = document.createElement('div'); row.className = 'user';
+      const no = document.createElement('div'); no.className = 'no'; no.textContent = i+1;
+      const info = document.createElement('div'); info.className = 'info';
+      const n = document.createElement('div'); n.className = 'uname'; n.textContent = u.username;
+      const ph = document.createElement('div'); ph.className = 'uphone'; ph.textContent = '📱 ' + (u.phone ? u.phone : 'Number nahi (purana account)'); if(!u.phone) ph.style.opacity = '.55';
+      const id = document.createElement('div'); id.className = 'uid'; id.textContent = u.user_code;
+      const p = document.createElement('div'); p.className = 'pts'; p.textContent = (u.points||0) + ' PTS';
+      info.append(n,ph,id,p);
+      const dots = document.createElement('button'); dots.className = 'dots'; dots.type='button'; dots.textContent = '⋮';
+      dots.onclick = (e)=>{ e.stopPropagation(); toggleMenu(row,u.id); };
+      row.append(no,info,dots);
+      box.appendChild(row);
+    });
+  }
+
+  function closeMenus(){ document.querySelectorAll('.menu').forEach(m=>m.remove()); }
+  function toggleMenu(row,id){
+    const had = row.querySelector('.menu'); closeMenus(); if(had) return;
+    const m = document.createElement('div'); m.className = 'menu';
+    const a = document.createElement('button'); a.type='button'; a.textContent = '➕  Point add';
+    a.onclick = ()=>openPoints(id);
+    const pw = document.createElement('button'); pw.type='button'; pw.textContent = '🔑  Password change';
+    pw.onclick = ()=>openPass(id);
+    const r = document.createElement('button'); r.type='button'; r.className='danger'; r.textContent = '🗑  Remove user';
+    r.onclick = ()=>openRemove(id);
+    m.append(a,pw,r); row.appendChild(m);
+  }
+  document.addEventListener('click', closeMenus);
+
+  function findUser(id){ return usersCache.find(u=>u.id===id); }
+
+  function openPoints(id){
+    closeMenus(); const u = findUser(id); if(!u) return; targetId = id;
+    $('pointsFor').textContent = u.username + ' — abhi ' + (u.points||0) + ' points';
+    $('pointsInput').value=''; $('pointsMsg').textContent=''; $('pointsModal').classList.add('on'); $('pointsInput').focus();
+  }
+  async function confirmPoints(){
+    const val = parseInt($('pointsInput').value,10);
+    if(!val){ $('pointsMsg').textContent='Sahi number daalo.'; return; }
+    const {error}=await sb.rpc('admin_add_points',{uid:targetId,amt:val});
+    if(error){ $('pointsMsg').textContent='Error: '+error.message; return; }
+    closeModals(); await fetchUsers(); renderList(); renderStats();
+  }
+  function openRemove(id){
+    closeMenus(); const u = findUser(id); if(!u) return; targetId = id;
+    $('removeFor').textContent = u.username + ' ko hamesha ke liye hata dena hai?';
+    $('removeModal').classList.add('on');
+  }
+  async function confirmRemove(){
+    const {error}=await sb.rpc('admin_remove_user',{uid:targetId});
+    closeModals();
+    if(error){ $('listMsg').textContent='Error: '+error.message; return; }
+    await fetchUsers(); renderList(); renderStats();
+  }
+  function openPass(id){
+    closeMenus(); const u = findUser(id); if(!u) return; targetId = id;
+    $('passFor').textContent = u.username + (u.phone ? ' ('+u.phone+')' : '') + ' ka naya password daalo.';
+    $('passInput').value=''; $('passMsg').textContent=''; $('passMsg').classList.remove('ok');
+    $('passModal').classList.add('on'); $('passInput').focus();
+  }
+  async function confirmPass(){
+    const pw = $('passInput').value, msg = $('passMsg'); msg.classList.remove('ok');
+    if(pw.length < 6){ msg.textContent='Password kam se kam 6 character ka hona chahiye.'; return; }
+    msg.textContent='Please wait...';
+    const {error}=await sb.rpc('admin_set_password',{uid:targetId,new_pass:pw});
+    if(error){ msg.textContent='Error: '+error.message; return; }
+    msg.textContent='Password change ho gaya ✅ User ko naya password bata do.'; msg.classList.add('ok');
+    $('passInput').value='';
+    setTimeout(()=>{ if($('passModal').classList.contains('on')) closeModals(); },1800);
+  }
+  function closeModals(){ $('pointsModal').classList.remove('on'); $('removeModal').classList.remove('on'); $('passModal').classList.remove('on'); targetId=null; }
+
+
+  // ---- STORE folders: 10, 30, 50, 100, 1000 -> har ek mai 1 se 10 folder, har folder mai 1 redeem code ----
+  const AMOUNTS=[10,30,50,100,1000];
+  const SLOT_COUNT=10;
+  const PLAY_LOGO='<svg class="pl-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#00a0ff" d="M3.6 2.2 13.4 12 3.6 21.8c-.4-.2-.6-.6-.6-1.1V3.3c0-.5.2-.9.6-1.1z"/><path fill="#00e676" d="M3.6 2.2 16.6 9.8 13.4 12z"/><path fill="#ffd400" d="M16.6 9.8 20.4 12l-3.8 2.2L13.4 12z"/><path fill="#ff3d4a" d="M3.6 21.8 13.4 12l3.2 2.2z"/></svg>';
+  let currentAmount=null, currentSlot=null, slotCodes={};
+
+  async function showStore(){
+    pick('storeHome');
+    const box=$('amountList'); box.innerHTML='';
+    const {data}=await sb.from('store_codes').select('amount');
+    const cnt={}; (data||[]).forEach(r=>{cnt[r.amount]=(cnt[r.amount]||0)+1;});
+    AMOUNTS.forEach(a=>{
+      const b=document.createElement('button'); b.type='button'; b.className='folder-card';
+      b.innerHTML=PLAY_LOGO+'<span>₹'+a+' REDEEM CODE<small>'+(cnt[a]||0)+' / '+SLOT_COUNT+' codes</small></span><span class="arrow">›</span>';
+      b.onclick=()=>openAmount(a);
+      box.appendChild(b);
+    });
+  }
+  async function openAmount(a){
+    currentAmount=a; pick('storeFolder');
+    $('folderTitle').textContent='₹'+a+' REDEEM CODE';
+    const {data}=await sb.from('store_codes').select('slot,code').eq('amount',a);
+    slotCodes={}; (data||[]).forEach(r=>{slotCodes[r.slot]=r.code;});
+    const grid=$('slotGrid'); grid.innerHTML='';
+    for(let n=1;n<=SLOT_COUNT;n++){
+      const b=document.createElement('button'); b.type='button'; b.className='slot'+(slotCodes[n]?' filled':'');
+      b.innerHTML='<span>📁</span>'+n+(slotCodes[n]?'<i>✅</i>':'');
+      b.onclick=()=>openSlot(a,n);
+      grid.appendChild(b);
+    }
+  }
+  function openSlot(a,n){
+    currentAmount=a; currentSlot=n; pick('slotView');
+    $('slotTitle').textContent='₹'+a+' — Folder '+n;
+    $('slotCode').value=slotCodes[n]||'';
+    $('slotMsg').textContent=''; $('slotMsg').classList.remove('ok');
+    $('slotDelBtn').style.display=slotCodes[n]?'block':'none';
+  }
+  async function saveSlot(){
+    const code=$('slotCode').value.trim(), msg=$('slotMsg'); msg.classList.remove('ok');
+    if(!code){ msg.textContent='Pehle code daalo.'; return; }
+    const {error}=await sb.from('store_codes').upsert({amount:currentAmount,slot:currentSlot,code});
+    if(error){ msg.textContent='Error: '+error.message; return; }
+    slotCodes[currentSlot]=code; msg.textContent='Code save ho gaya ✅'; msg.classList.add('ok');
+    $('slotDelBtn').style.display='block';
+  }
+  async function deleteSlot(){
+    const msg=$('slotMsg'); msg.classList.remove('ok');
+    const {error}=await sb.from('store_codes').delete().eq('amount',currentAmount).eq('slot',currentSlot);
+    if(error){ msg.textContent='Error: '+error.message; return; }
+    delete slotCodes[currentSlot]; $('slotCode').value=''; msg.textContent='Code hata diya.'; msg.classList.add('ok');
+    $('slotDelBtn').style.display='none';
+  }
+
+
+  // ---- ADD GAMES: admin se naya game, user panel chhue bina ----
+  let gamesCache=[], gDelArm=null;
+  const GAME_CSP=`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' https: blob:; style-src 'unsafe-inline' https:; img-src data: blob: https:; media-src data: blob: https:; font-src data: https:; connect-src 'none'">`;
+  const GAME_HELPER=`<script>(function(){
+try{window.localStorage.getItem('x');}catch(e){
+ var mk=function(){var d={};return {getItem:function(k){return k in d?d[k]:null;},setItem:function(k,v){d[k]=String(v);},removeItem:function(k){delete d[k];},clear:function(){d={};},key:function(i){return Object.keys(d)[i]||null;},get length(){return Object.keys(d).length;}};};
+ try{Object.defineProperty(window,'localStorage',{value:mk(),configurable:true});}catch(_){}
+ try{Object.defineProperty(window,'sessionStorage',{value:mk(),configurable:true});}catch(_){}
+}
+try{parent.postMessage({type:"wae-ready"},"*");}catch(_){}
+setTimeout(function(){try{var b=document.body;parent.postMessage({type:"wae-info",els:document.querySelectorAll("*").length,canvas:document.querySelectorAll("canvas").length,text:((b&&b.innerText)||"").length,w:innerWidth,h:innerHeight},"*");}catch(_){}},1500);
+window.WAE={over:function(s){parent.postMessage({type:"wae-game-over",score:Number(s)||0},"*");}};
+function show(t){try{var p=document.createElement('pre');p.style.cssText='position:fixed;left:0;right:0;bottom:0;margin:0;padding:8px;background:#300;color:#fbb;font:12px monospace;white-space:pre-wrap;z-index:99999';p.textContent=t;(document.body||document.documentElement).appendChild(p);}catch(_){}}
+window.addEventListener('error',function(e){
+ var t=e.target;
+ if(t&&t!==window&&(t.src||t.href)){show('Resource load nahi hua: '+(t.src||t.href));}
+ else{show('Game error: '+e.message+' (line '+e.lineno+')');}
+},true);
+window.addEventListener('unhandledrejection',function(e){show('Game error: '+(e.reason&&e.reason.message||e.reason));});
+})();<\/script>`;
+  function buildGameSrc(code){
+    const inj=GAME_CSP+GAME_HELPER;
+    let m=code.match(/<head[^>]*>/i);
+    if(m) return code.replace(m[0],()=>m[0]+inj);
+    m=code.match(/<html[^>]*>/i);
+    if(m) return code.replace(m[0],()=>m[0]+'<head>'+inj+'</head>');
+    return '<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">'+inj+'</head><body style="margin:0">'+code+'<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(err => console.warn("PWA service worker:", err))); }</script>
+</body></html>';
+  }
+  // ---- FILE se game load: .js / .html / .css (ek ya kai file ek saath) ----
+  function readFileText(f){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result)); r.onerror=()=>rej(r.error); r.readAsText(f); }); }
+  async function loadGameFiles(list){
+    const files=Array.from(list||[]); $('gFile').value='';
+    if(!files.length) return;
+    let html='',css='',js='',names=[];
+    try{
+      for(const f of files){
+        if(f.size>2*1024*1024){ gmsg(f.name+' bahut badi hai (max 2 MB).'); return; }
+        const t=await readFileText(f), n=f.name.toLowerCase();
+        names.push(f.name);
+        if(/\.html?$/.test(n)) html+=t; else if(/\.css$/.test(n)) css+=t+'\n'; else js+=t+'\n';
+      }
+    }catch(e){ gmsg('File padh nahi paaye, dobara try karo.'); return; }
+    // MODULE game detect: sirf .js, WAE.over nahi, window.X = { open ... }
+    if(!html && !css && js && !/WAE\.over\s*\(/.test(js)){
+      const mm=js.match(/window\.([A-Za-z_$][\w$]*)\s*=\s*\{/);
+      if(mm){
+        $('gKind').value='module'; $('gEntry').value=mm[1]+'.open()';
+        $('gScreen').value=mm[1].charAt(0).toLowerCase()+mm[1].slice(1);
+        kindUI();
+        $('gCode').value=js;
+        $('gFileName').textContent='✅ MODULE game mila: '+names.join(', ')+'  →  '+mm[1]+'.open()';
+        gmsg('Module game ready. Seedha SAVE GAME dabao (preview user panel mai hoga).',true);
+        return;
+      }
+    }
+    $('gKind').value='simple'; kindUI();
+    const sc=css?'<style>'+css.replace(/<\/style/gi,'<\\/style')+'</style>':'';
+    const sj=js?'<script>'+js.replace(/<\/script/gi,'<\\/script')+'<\/script>':'';
+    let out;
+    if(html){
+      out=html;
+      if(sc){ const m=out.match(/<\/head>/i); out=m?out.replace(m[0],()=>sc+m[0]):sc+out; }
+      if(sj){ const m=out.match(/<\/body>/i); out=m?out.replace(m[0],()=>sj+m[0]):out+sj; }
+    }else{
+      out='<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%}</style>'+sc+'</head><body>'+sj+'<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(err => console.warn("PWA service worker:", err))); }</script>
+</body></html>';
+    }
+    $('gCode').value=out;
+    $('gFileName').textContent='✅ Load hua: '+names.join(', ');
+    gmsg('File load ho gayi. PREVIEW (TEST) dabake check karo, phir SAVE GAME.',true);
+  }
+  function gmsg(t,ok){ const m=$('gMsg'); m.textContent=t; m.classList.toggle('ok',!!ok); }
+  const GAME_SLOTS=10;
+  let gameSlot=null;
+  function gameBySlot(n){ return gamesCache.find(g=>g.slot===n); }
+  function gridMsg(t,ok){ const m=$('gGridMsg'); m.textContent=t; m.classList.toggle('ok',!!ok); }
+  function resetGameForm(){
+    ['gName','gIcon','gRules','gCode'].forEach(i=>$(i).value=''); $('gMax').value=20; $('gDaily').value=5;
+    $('gSaveBtn').textContent='SAVE GAME'; $('gFileName').textContent=''; gmsg('');
+    $('gKind').value='simple'; $('gEntry').value=''; $('gScreen').value=''; kindUI();
+  }
+  function kindUI(){ $('gModBox').classList.toggle('hidden',$('gKind').value!=='module'); }
+  async function showGames(){ pick('gamesAdmin'); closePreview(); gameSlot=null; await loadGames(); renderGameSlots(); }
+  async function loadGames(){
+    const {data,error}=await sb.from('custom_games').select('*').order('created_at',{ascending:true});
+    gridMsg('');
+    if(error){ gamesCache=[]; gridMsg(/custom_games/i.test(error.message)&&/exist|find/i.test(error.message)?'Pehle SQL run karo (add_games.sql).':'Error: '+error.message); return; }
+    gamesCache=data||[];
+    if(gamesCache.length && !('slot' in gamesCache[0])){ gridMsg('Folder ke liye SQL run karo: alter table public.custom_games add column slot int;'); return; }
+    if(gamesCache.length && !('kind' in gamesCache[0])){ gridMsg('Module games ke liye naya SQL run karo (module_games.sql).'); return; }
+    // purane games (jinka folder nahi tha) ko khali folder mai daalo
+    const used=new Set(gamesCache.filter(g=>g.slot).map(g=>g.slot));
+    for(const g of gamesCache){
+      if(g.slot) continue;
+      let n=1; while(used.has(n)&&n<=GAME_SLOTS) n++;
+      if(n>GAME_SLOTS) continue;
+      used.add(n); g.slot=n; await sb.from('custom_games').update({slot:n}).eq('id',g.id);
+    }
+  }
+  function renderGameSlots(){
+    const grid=$('gSlotGrid'); grid.innerHTML='';
+    for(let n=1;n<=GAME_SLOTS;n++){
+      const g=gameBySlot(n);
+      const b=document.createElement('button'); b.type='button'; b.className='slot'+(g?' filled':'');
+      if(g&&!g.active) b.style.opacity='.55';
+      const sp=document.createElement('span'); sp.textContent=g?(g.icon||'🎮'):'📁';
+      b.append(sp,String(n));
+      if(g){ const i=document.createElement('i'); i.textContent=g.active?'✅':'OFF'; b.append(i); }
+      b.onclick=()=>openGameSlot(n);
+      grid.appendChild(b);
+    }
+  }
+  function openGameSlot(n){
+    gameSlot=n; gDelArm=null; pick('gameSlot'); closePreview();
+    const g=gameBySlot(n);
+    $('gSlotTitle').textContent='Folder '+n+(g?' — '+g.name:'');
+    resetGameForm();
+    if(g){
+      $('gName').value=g.name; $('gIcon').value=g.icon||''; $('gRules').value=g.rules||'';
+      $('gMax').value=g.max_points; $('gDaily').value=g.daily_limit; $('gCode').value=g.code;
+      $('gKind').value=g.kind||'simple'; $('gEntry').value=g.entry||''; $('gScreen').value=g.screen||''; kindUI();
+      $('gSaveBtn').textContent='UPDATE GAME';
+      $('gFileName').textContent='Is folder mai game save hai. Naya file choose karoge to replace ho jayega.';
+    }
+    $('gManage').style.display=g?'grid':'none';
+    if(g){ $('gToggleBtn').textContent=g.active?'OFF KARO':'ON KARO'; $('gDelBtn').textContent='DELETE'; }
+  }
+  async function saveGame(){
+    const name=$('gName').value.trim(), icon=$('gIcon').value.trim()||'🎮', rules=$('gRules').value.trim(), code=$('gCode').value.trim();
+    const max=parseInt($('gMax').value,10), daily=parseInt($('gDaily').value,10);
+    if(!name){ gmsg('Game ka naam daalo.'); return; }
+    if(!code){ gmsg('Pehle game file choose karo.'); return; }
+    if(!(max>=0&&max<=100000)){ gmsg('Max points 0 se 100000 ke beech rakho.'); return; }
+    if(!(daily>=1&&daily<=1000)){ gmsg('Daily limit 1 se 1000 ke beech rakho.'); return; }
+    const kind=$('gKind').value, entry=$('gEntry').value.trim(), screen=$('gScreen').value.trim();
+    if(kind==='module'){
+      if(!/^[A-Za-z_$][\w$]*\.[A-Za-z_$][\w$]*\(\)$/.test(entry)){ gmsg('OPEN COMMAND sahi likho, jaise: SpinGame.open()'); return; }
+      if(!/^[A-Za-z][\w-]*$/.test(screen)){ gmsg('SCREEN ID sahi likho, jaise: spinGame'); return; }
+      if(!code.includes(entry.split('.')[0])){ gmsg('Code mai '+entry.split('.')[0]+' nahi mila. File check karo.'); return; }
+    }
+    gmsg('Please wait...');
+    const g=gameBySlot(gameSlot);
+    const row={name,icon,rules,code,max_points:max,daily_limit:daily,slot:gameSlot,kind,entry:kind==='module'?entry:null,screen:kind==='module'?screen:null};
+    const {error}=g? await sb.from('custom_games').update(row).eq('id',g.id) : await sb.from('custom_games').insert(row);
+    if(error){ gmsg(/kind|entry|screen/i.test(error.message)?'Naya SQL run karo (module_games.sql).':/slot/i.test(error.message)?'Folder ke liye SQL run karo: alter table public.custom_games add column slot int;':'Error: '+error.message); return; }
+    const was=!!g; await showGames(); gridMsg(was?'Game update ho gaya ✅':'Game add ho gaya ✅ Ab users ko GAMES mai dikhega.',true);
+  }
+  async function toggleGame(){
+    const g=gameBySlot(gameSlot); if(!g) return;
+    const {error}=await sb.from('custom_games').update({active:!g.active}).eq('id',g.id);
+    if(error){ gmsg('Error: '+error.message); return; }
+    const was=g.active; await showGames(); gridMsg(was?'Game OFF kar diya.':'Game ON kar diya ✅',true);
+  }
+  async function deleteGame(){
+    const g=gameBySlot(gameSlot); if(!g) return;
+    const btn=$('gDelBtn');
+    if(gDelArm!==g.id){ gDelArm=g.id; btn.textContent='PAKKA? DABAO'; setTimeout(()=>{ if(gDelArm===g.id){ gDelArm=null; btn.textContent='DELETE'; } },3000); return; }
+    gDelArm=null;
+    const {error}=await sb.from('custom_games').delete().eq('id',g.id);
+    if(error){ gmsg('Error: '+error.message); return; }
+    await showGames(); gridMsg('Game hata diya. Folder khali hai.',true);
+  }
+  function previewGame(){
+    const code=$('gCode').value.trim(); if(!code){ gmsg('Pehle game code paste karo.'); return; }
+    if($('gKind').value==='module'){ gmsg('Module game ka preview yahan nahi hota. SAVE GAME karo, phir user panel mai khelke dekho.'); return; }
+    gmsg(''); $('gPreview').classList.remove('hidden');
+    $('gPreviewInfo').textContent='Preview chal raha hai. Game khatam hone par yahan score dikhega.';
+    $('gFrame').srcdoc=buildGameSrc(code);
+    $('gPreview').scrollIntoView({behavior:'smooth'});
+  }
+  function closePreview(){ const f=$('gFrame'); if(f){ f.removeAttribute('srcdoc'); f.src='about:blank'; } $('gPreview').classList.add('hidden'); }
+  window.addEventListener('message',function(ev){
+    const f=$('gFrame'); if(!f||ev.source!==f.contentWindow) return;
+    const d=ev.data; if(!d||d.type!=='wae-game-over') return;
+    const max=parseInt($('gMax').value,10)||0, pts=Math.min(max,Math.max(0,Math.floor(Number(d.score)||0)));
+    $('gPreviewInfo').textContent='✅ GAME OVER — SCORE: '+(Number(d.score)||0)+'  →  USER KO MILENGE: '+pts+' POINTS (max '+max+')';
+  });
+
+  // ---- USED REDEEM: user -> 10/30/50/100/1000 -> Folder 1,2,3... -> code ----
+  let usedUid=null, usedAmount=null, usedRows=[];
+
+  async function showUsedUsers(){ pick('usedUsers'); await fetchUsers(); renderUsedUsers(); }
+  function renderUsedUsers(){
+    const box=$('usedUserList'); box.innerHTML='';
+    if(!usersCache.length){ box.innerHTML='<div class="empty">Abhi koi user nahi hai.</div>'; return; }
+    usersCache.forEach((u,i)=>{
+      const row=document.createElement('div'); row.className='user click';
+      const no=document.createElement('div'); no.className='no'; no.textContent=i+1;
+      const info=document.createElement('div'); info.className='info';
+      const n=document.createElement('div'); n.className='uname'; n.textContent=u.username;
+      const ph=document.createElement('div'); ph.className='uphone'; ph.textContent='📱 '+(u.phone?u.phone:'Number nahi');
+      const id=document.createElement('div'); id.className='uid'; id.textContent=u.user_code;
+      info.append(n,ph,id);
+      const ar=document.createElement('span'); ar.textContent='›'; ar.style.cssText='color:var(--gold);font-size:22px';
+      row.append(no,info,ar);
+      row.onclick=()=>openUsedUser(u.id);
+      box.appendChild(row);
+    });
+  }
+  async function fetchUsedRows(uid){
+    const {data,error}=await sb.from('used_codes').select('amount,code,created_at').eq('user_id',uid).order('created_at',{ascending:true});
+    if(error) return error.message;
+    usedRows=data||[]; return '';
+  }
+  async function openUsedUser(uid){
+    usedUid=uid; pick('usedAmounts');
+    const u=findUser(uid);
+    $('usedUserTitle').textContent=u?u.username:'User';
+    const box=$('usedAmountList'); box.innerHTML=''; $('usedAmountMsg').textContent='';
+    const err=await fetchUsedRows(uid);
+    if(err){ $('usedAmountMsg').textContent='Error: '+err; return; }
+    AMOUNTS.forEach(a=>{
+      const c=usedRows.filter(r=>r.amount===a).length;
+      const b=document.createElement('button'); b.type='button'; b.className='folder-card';
+      b.innerHTML=PLAY_LOGO+'<span>₹'+a+' REDEEM CODE<small>'+c+' folder'+'</small></span><span class="arrow">›</span>';
+      b.onclick=()=>openUsedAmount(a);
+      box.appendChild(b);
+    });
+  }
+  function openUsedAmount(a){
+    usedAmount=a; pick('usedFolders');
+    $('usedFolderTitle').textContent='₹'+a+' REDEEM CODE';
+    const list=usedRows.filter(r=>r.amount===a);
+    const grid=$('usedFolderGrid'); grid.innerHTML='';
+    $('usedFolderMsg').textContent=list.length?'':'Is user ne abhi ₹'+a+' ka code buy nahi kiya.';
+    list.forEach((r,i)=>{
+      const b=document.createElement('button'); b.type='button'; b.className='slot filled';
+      b.innerHTML='<span>📁</span>'+(i+1)+'<i>✅</i>';
+      b.onclick=()=>openUsedCode(i);
+      grid.appendChild(b);
+    });
+  }
+  function openUsedCode(i){
+    const r=usedRows.filter(x=>x.amount===usedAmount)[i]; if(!r) return;
+    pick('usedCode');
+    $('usedCodeTitle').textContent='₹'+usedAmount+' — Folder '+(i+1);
+    $('usedCodeText').textContent=r.code;
+    $('usedCodeDate').textContent='Buy kiya: '+new Date(r.created_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'});
+  }
+
+  // naye signup apne aap dikhe (har 3 second mai)
+  async function refresh(){
+    if(!$('gate').classList.contains('hidden')) return;
+    if(document.querySelector('.menu') || document.querySelector('.modal.on')) return;
+    await fetchUsers();
+    if(!$('users').classList.contains('hidden')) renderList();
+    if(!$('dash').classList.contains('hidden')){ renderStats(); await fetchOnline(); await fetchMsgCounts(); }
+    if(!$('msgUsers').classList.contains('hidden')){ await fetchMsgCounts(); renderMsgUsers(); }
+    if(!$('msgThread').classList.contains('hidden')){ await loadThread(); await fetchMsgCounts(); }
+    if(!$('onlineUsers').classList.contains('hidden')){ await fetchOnline(); renderOnline(); }
+    if(!$('usedUsers').classList.contains('hidden')) renderUsedUsers();
+  }
+  setInterval(refresh, 3000);
+
+  (async function(){
+    const {data}=await sb.auth.getSession();
+    if(data&&data.session){
+      const {data:row}=await sb.from('admins').select('id').eq('id',data.session.user.id).maybeSingle();
+      if(row) showDash();
+    }
+  })();
+</script>
+<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(err => console.warn("PWA service worker:", err))); }</script>
+</body>
+</html>
