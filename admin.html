@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <link rel="manifest" href="./admin-manifest.json" />
-<link rel="icon" type="image/png" sizes="192x192" href="./icons/admin-icon-192.png" />
-<link rel="apple-touch-icon" href="./icons/admin-icon-192.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="./admin-icon-192.png" />
+<link rel="apple-touch-icon" href="./admin-icon-192.png" />
 <title>ADMIN PANEL — WIN AND EARN</title>
 <style>
   :root{--bg:#080b14;--muted:#8d98ad;--gold:#e9c77a;--gold2:#f8e5b1;--line:rgba(255,255,255,.1)}
@@ -628,8 +628,7 @@ window.addEventListener('unhandledrejection',function(e){show('Game error: '+(e.
     if(m) return code.replace(m[0],()=>m[0]+inj);
     m=code.match(/<html[^>]*>/i);
     if(m) return code.replace(m[0],()=>m[0]+'<head>'+inj+'</head>');
-    return '<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">'+inj+'</head><body style="margin:0">'+code+'<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(err => console.warn("PWA service worker:", err))); }<\/script>
-</body></html>';
+    return '<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">'+inj+'</head><body style="margin:0">'+code+'<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(err => console.warn("PWA service worker:", err))); }<\/script></body></html>';
   }
   // ---- FILE se game load: .js / .html / .css (ek ya kai file ek saath) ----
   function readFileText(f){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result)); r.onerror=()=>rej(r.error); r.readAsText(f); }); }
@@ -667,8 +666,7 @@ window.addEventListener('unhandledrejection',function(e){show('Game error: '+(e.
       if(sc){ const m=out.match(/<\/head>/i); out=m?out.replace(m[0],()=>sc+m[0]):sc+out; }
       if(sj){ const m=out.match(/<\/body>/i); out=m?out.replace(m[0],()=>sj+m[0]):out+sj; }
     }else{
-      out='<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%}</style>'+sc+'</head><body>'+sj+'<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(err => console.warn("PWA service worker:", err))); }<\/script>
-</body></html>';
+      out='<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%}</style>'+sc+'</head><body>'+sj+'<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(err => console.warn("PWA service worker:", err))); }<\/script></body></html>';
     }
     $('gCode').value=out;
     $('gFileName').textContent='✅ Load hua: '+names.join(', ');

@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./user-manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/user-icon-192.png" />
-  <link rel="apple-touch-icon" href="./icons/user-icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./user-icon-192.png" />
+  <link rel="apple-touch-icon" href="./user-icon-192.png" />
   <title>WIN AND EARN</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
@@ -688,8 +688,7 @@ window.addEventListener('unhandledrejection',function(e){show('Game error: '+(e.
       if(m)return code.replace(m[0],()=>m[0]+inj);
       m=code.match(/<html[^>]*>/i);
       if(m)return code.replace(m[0],()=>m[0]+'<head>'+inj+'</head>');
-      return '<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">'+inj+'</head><body style="margin:0">'+code+'<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(err => console.warn("PWA service worker:", err))); }<\/script>
-</body></html>';
+      return '<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">'+inj+'</head><body style="margin:0">'+code+'<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(err => console.warn("PWA service worker:", err))); }<\/script></body></html>';
     }
     function dgNote(box,t){
       const d=document.createElement('div');d.className='soon';d.style.color='#e0a0a0';d.style.whiteSpace='normal';d.textContent=t;
